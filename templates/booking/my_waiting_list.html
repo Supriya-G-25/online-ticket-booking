@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-list"></i> My Waiting List</h1>
+        <p>View all routes you're waiting for</p>
+    </div>
+
+    {% if waiting_list %}
+        <div class="row g-4">
+            {% for entry in waiting_list %}
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-hourglass-half"></i> Position #{{ entry.position }}
+                            </span>
+                            <span class="badge {% if entry.status == 'WAITING' %}badge-warning{% elif entry.status == 'CONFIRMED' %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ entry.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <p class="text-muted mb-1">Passenger</p>
+                                <p class="fw-bold">{{ entry.passenger_name }} <span class="small text-muted">(Age: {{ entry.passenger_age }})</span></p>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-2">
+                                    <p class="text-muted mb-1">From</p>
+                                    <p class="fw-bold">{{ entry.route_schedule.route.source_city }}</p>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <p class="text-muted mb-1">To</p>
+                                    <p class="fw-bold">{{ entry.route_schedule.route.destination_city }}</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-2">
+                                    <p class="text-muted mb-1">Transport</p>
+                                    <p class="small">{{ entry.route_schedule.transport.name }}</p>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <p class="text-muted mb-1">Type</p>
+                                    <p class="small">
+                                        <i class="fas fa-{% if entry.route_schedule.transport.transport_type.name == 'BUS' %}bus{% elif entry.route_schedule.transport.transport_type.name == 'TRAIN' %}train{% else %}plane{% endif %}"></i>
+                                        {{ entry.route_schedule.transport.transport_type.get_name_display }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="mb-3 pb-3" style="border-top: 1px solid #E8DFF5; padding-top: 1rem; margin-top: 1rem;">
+                                <p class="text-muted mb-1">Date & Time</p>
+                                <p class="fw-bold">{{ entry.route_schedule.departure_time|date:"d M Y, H:i" }}</p>
+                            </div>
+
+                            {% if entry.status == 'CONFIRMED' %}
+                                <div class="alert alert-success mb-3">
+                                    <i class="fas fa-check-circle"></i> 
+                                    <strong>Seat Confirmed!</strong> A seat has been allocated to you. Proceed to your booking.
+                                </div>
+                                <a href="{% url 'booking:booking_detail' entry.confirmed_booking.id %}" class="btn btn-primary w-100">
+                                    <i class="fas fa-ticket-alt"></i> View Booking
+                                </a>
+                            {% elif entry.status == 'WAITING' %}
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-info-circle"></i> 
+                                    You'll be automatically assigned a seat when one becomes available.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+            <h5>No Waiting List Entries</h5>
+            <p class="mb-3">You're not on any waiting list.</p>
+            <a href="{% url 'transport:home' %}" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search Tickets
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <h1><i class="fas fa-plane-departure"></i> Find Your Perfect Journey</h1>
+            <p>Book buses, trains, and flights with ease. Travel smarter, travel better.</p>
+        </div>
+    </div>
+
+    <!-- Transport Types Showcase -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="transport-icon">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                    <h5 class="card-title">Bus Travel</h5>
+                    <p class="card-text">Comfortable and affordable bus journeys across cities and states.</p>
+                    <div class="mt-3">
+                        <span class="badge bg-primary">Popular</span>
+                        <span class="badge bg-success">Reliable</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="transport-icon">
+                        <i class="fas fa-train"></i>
+                    </div>
+                    <h5 class="card-title">Train Travel</h5>
+                    <p class="card-text">Experience scenic routes and punctual train services nationwide.</p>
+                    <div class="mt-3">
+                        <span class="badge bg-warning text-dark">Scenic</span>
+                        <span class="badge bg-info">Punctual</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="transport-icon">
+                        <i class="fas fa-plane"></i>
+                    </div>
+                    <h5 class="card-title">Flight Travel</h5>
+                    <p class="card-text">Quick and luxurious air travel for domestic and international destinations.</p>
+                    <div class="mt-3">
+                        <span class="badge bg-danger">Fast</span>
+                        <span class="badge bg-secondary">Premium</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-search"></i> Search Your Journey</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="GET" action="{% url 'transport:search' %}" class="needs-validation">
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-3">
+                                <label for="source" class="form-label fw-bold text-primary">
+                                    <i class="fas fa-map-marker-alt"></i> From
+                                </label>
+                                <select name="source" id="source" class="form-select form-select-lg" required>
+                                    <option value="">Select Origin City</option>
+                                    {% for city in source_cities %}
+                                        <option value="{{ city }}">{{ city }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label for="destination" class="form-label fw-bold text-success">
+                                    <i class="fas fa-map-marker"></i> To
+                                </label>
+                                <select name="destination" id="destination" class="form-select form-select-lg" required>
+                                    <option value="">Select Destination City</option>
+                                    {% for city in destination_cities %}
+                                        <option value="{{ city }}">{{ city }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label for="date" class="form-label fw-bold text-warning">
+                                    <i class="fas fa-calendar-alt"></i> Travel Date
+                                </label>
+                                <input type="date" name="date" id="date" class="form-control form-control-lg" required>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label for="transport_type" class="form-label fw-bold text-info">
+                                    <i class="fas fa-shuttle-van"></i> Transport Type
+                                </label>
+                                <select name="transport_type" id="transport_type" class="form-select form-select-lg">
+                                    <option value="">All Types</option>
+                                    {% for value, label in transport_types %}
+                                        <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 py-3">
+                                <i class="fas fa-search"></i> Search Journeys
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    </div>
+                    <h6 class="card-title fw-bold">Secure Booking</h6>
+                    <p class="card-text text-muted">Your payments and personal information are fully protected.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-clock fa-3x text-success"></i>
+                    </div>
+                    <h6 class="card-title fw-bold">Real-time Updates</h6>
+                    <p class="card-text text-muted">Get instant notifications about your journey status.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-headset fa-3x text-warning"></i>
+                    </div>
+                    <h6 class="card-title fw-bold">24/7 Support</h6>
+                    <p class="card-text text-muted">Our customer support team is always ready to help.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card text-center border-0">
+                <div class="card-body">
+                    <h3 class="text-primary fw-bold">10K+</h3>
+                    <p class="text-muted mb-0">Happy Travelers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-0">
+                <div class="card-body">
+                    <h3 class="text-success fw-bold">500+</h3>
+                    <p class="text-muted mb-0">Daily Journeys</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-0">
+                <div class="card-body">
+                    <h3 class="text-warning fw-bold">50+</h3>
+                    <p class="text-muted mb-0">Cities Covered</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-0">
+                <div class="card-body">
+                    <h3 class="text-info fw-bold">99%</h3>
+                    <p class="text-muted mb-0">On-time Performance</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

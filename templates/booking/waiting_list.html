@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-list"></i> Join Waiting List</h1>
+        <p>All seats are currently booked. Join the waiting list to get notified when seats become available.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Waiting List Registration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning mb-4">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>No seats available</strong> - You can join the waiting list to get priority booking when seats become available.
+                    </div>
+
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="passenger_name" class="form-label">Full Name <span style="color: #E8A5A5;">*</span></label>
+                                <input type="text" name="passenger_name" id="passenger_name" class="form-control" 
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="passenger_age" class="form-label">Age <span style="color: #E8A5A5;">*</span></label>
+                                <input type="number" name="passenger_age" id="passenger_age" class="form-control" 
+                                       min="1" max="150" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="passenger_email" class="form-label">Email Address <span style="color: #E8A5A5;">*</span></label>
+                                <input type="email" name="passenger_email" id="passenger_email" class="form-control" 
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="passenger_phone" class="form-label">Phone Number <span style="color: #E8A5A5;">*</span></label>
+                                <input type="tel" name="passenger_phone" id="passenger_phone" class="form-control" 
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle"></i> 
+                            When a seat becomes available, we'll notify you immediately via email and SMS. You'll have 30 minutes to confirm your booking.
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check-circle"></i> Join Waiting List
+                            </button>
+                            <a href="{% url 'transport:search' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-search"></i> Search Other Routes
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journey Summary -->
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Journey Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Transport</p>
+                        <p class="fw-bold">{{ schedule.transport.name }}</p>
+                    </div>
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Route</p>
+                        <p class="fw-bold">
+                            {{ schedule.route.source_city }} &rarr; {{ schedule.route.destination_city }}
+                        </p>
+                    </div>
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Departure</p>
+                        <p class="fw-bold">{{ schedule.departure_time|date:"d M Y, H:i" }}</p>
+                    </div>
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Arrival</p>
+                        <p class="fw-bold">{{ schedule.arrival_time|date:"d M Y, H:i" }}</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">Price</p>
+                        <p class="fw-bold" style="color: #B89FD9; font-size: 1.3rem;">₹{{ schedule.transport.base_price }}</p>
+                    </div>
+
+                    <div class="alert alert-success text-center">
+                        <i class="fas fa-users"></i>
+                        <p class="mb-0 small">Priority booking on availability</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

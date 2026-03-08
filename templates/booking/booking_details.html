@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-user-edit"></i> Passenger Details</h1>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Enter Passenger Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="passenger_name" class="form-label">Full Name <span style="color: #E8A5A5;">*</span></label>
+                                <input type="text" name="passenger_name" id="passenger_name" class="form-control" 
+                                       value="{{ user.get_full_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="passenger_age" class="form-label">Age <span style="color: #E8A5A5;">*</span></label>
+                                <input type="number" name="passenger_age" id="passenger_age" class="form-control" 
+                                       min="1" max="150" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="passenger_email" class="form-label">Email Address <span style="color: #E8A5A5;">*</span></label>
+                                <input type="email" name="passenger_email" id="passenger_email" class="form-control" 
+                                       value="{{ user.email }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="passenger_phone" class="form-label">Phone Number <span style="color: #E8A5A5;">*</span></label>
+                                <input type="tel" name="passenger_phone" id="passenger_phone" class="form-control" 
+                                       value="{{ user.profile.phone_number }}" required>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle"></i> 
+                            Please ensure all details are correct. A ticket confirmation will be sent to your email.
+                        </div>
+
+                        <!-- Billing Information -->
+                        <h5 class="mt-5 mb-3"><i class="fas fa-address-card"></i> Billing Information</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="full_name" class="form-label">Full Name <span style="color: #E8A5A5;">*</span></label>
+                                <input type="text" name="full_name" id="full_name" class="form-control" 
+                                       value="{{ user.get_full_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="address_line1" class="form-label">Address Line 1 <span style="color: #E8A5A5;">*</span></label>
+                                <input type="text" name="address_line1" id="address_line1" class="form-control" 
+                                       value="{{ user.profile.address }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="address_line2" class="form-label">Address Line 2</label>
+                                <input type="text" name="address_line2" id="address_line2" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="city" class="form-label">City <span style="color: #E8A5A5;">*</span></label>
+                                <input type="text" name="city" id="city" class="form-control" 
+                                       value="{{ user.profile.city }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="state" class="form-label">State <span style="color: #E8A5A5;">*</span></label>
+                                <input type="text" name="state" id="state" class="form-control" 
+                                       value="{{ user.profile.state }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="postal_code" class="form-label">Postal Code <span style="color: #E8A5A5;">*</span></label>
+                                <input type="text" name="postal_code" id="postal_code" class="form-control" 
+                                       value="{{ user.profile.postal_code }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="country" class="form-label">Country</label>
+                                <input type="text" name="country" id="country" class="form-control" 
+                                       value="India" required>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-credit-card"></i> Proceed to Payment
+                            </button>
+                            <a href="{% url 'booking:select_seats' schedule.id %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Summary -->
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Booking Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Transport</p>
+                        <p class="fw-bold">{{ schedule.transport.name }}</p>
+                    </div>
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Route</p>
+                        <p class="fw-bold">
+                            {{ schedule.route.source_city }} &rarr; {{ schedule.route.destination_city }}
+                        </p>
+                    </div>
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Date & Time</p>
+                        <p class="fw-bold">{{ schedule.departure_time|date:"d M Y, H:i" }}</p>
+                    </div>
+                    <div class="mb-3 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Seat</p>
+                        <p class="fw-bold">{{ seat.seat_number }}</p>
+                    </div>
+                    <div class="mb-4 pb-3" style="border-bottom: 1px solid #E8DFF5;">
+                        <p class="text-muted mb-1">Base Price</p>
+                        <h4 style="color: #B89FD9; margin: 0;">₹{{ schedule.transport.base_price }}</h4>
+                    </div>
+                    <div class="alert alert-success mb-0">
+                        <strong><i class="fas fa-check-circle"></i> Ready to book!</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

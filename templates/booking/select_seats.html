@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-chair"></i> Select Your Seat</h1>
+        <p>{{ schedule.route.source_city }} &rarr; {{ schedule.route.destination_city }} on {{ schedule.departure_time|date:"d M Y" }}</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Seat Layout</h5>
+                </div>
+                <div class="card-body">
+                    <div style="background: #E8DFF5; padding: 2rem; border-radius: 10px; overflow-x: auto;">
+                        <div style="min-width: fit-content;">
+                            <table class="table table-borderless text-center" style="width: auto; margin: 0;">
+                                <tbody>
+                                    {% for row in seat_layout %}
+                                        <tr>
+                                            {% for seat in row %}
+                                                <td>
+                                                    <button type="button" class="seat-btn" 
+                                                            data-seat-id="{{ seat.id }}" 
+                                                            data-seat-number="{{ seat.number }}"
+                                                            {% if seat.status != 'AVAILABLE' %}disabled{% endif %}
+                                                            style="
+                                                                width: 40px; 
+                                                                height: 40px; 
+                                                                border: 2px solid;
+                                                                border-radius: 5px;
+                                                                cursor: {% if seat.status == 'AVAILABLE' %}pointer{% else %}not-allowed{% endif %};
+                                                                font-weight: bold;
+                                                                font-size: 0.8rem;
+                                                                {% if seat.status == 'AVAILABLE' %}
+                                                                    background: #A8D5BA;
+                                                                    border-color: #7CB79D;
+                                                                    color: white;
+                                                                {% elif seat.status == 'BOOKED' %}
+                                                                    background: #E8A5A5;
+                                                                    border-color: #BF6F6F;
+                                                                    color: white;
+                                                                {% else %}
+                                                                    background: #CCCCCC;
+                                                                    border-color: #999999;
+                                                                    color: white;
+                                                                {% endif %}
+                                                            ">
+                                                        {{ seat.number }}
+                                                    </button>
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="mt-4">
+                        <p><strong>Seat Status:</strong></p>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <span style="
+                                    display: inline-block;
+                                    width: 20px;
+                                    height: 20px;
+                                    background: #A8D5BA;
+                                    border-radius: 3px;
+                                    margin-right: 0.5rem;
+                                "></span>
+                                Available
+                            </div>
+                            <div class="col-md-4">
+                                <span style="
+                                    display: inline-block;
+                                    width: 20px;
+                                    height: 20px;
+                                    background: #E8A5A5;
+                                    border-radius: 3px;
+                                    margin-right: 0.5rem;
+                                "></span>
+                                Booked
+                            </div>
+                            <div class="col-md-4">
+                                <span style="
+                                    display: inline-block;
+                                    width: 20px;
+                                    height: 20px;
+                                    background: #CCCCCC;
+                                    border-radius: 3px;
+                                    margin-right: 0.5rem;
+                                "></span>
+                                Blocked
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auto-Allocation Option -->
+                    <div class="mt-4 p-3" style="background: var(--light-purple); border-radius: 10px;">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="autoAllocate">
+                            <label class="form-check-label" for="autoAllocate">
+                                <strong>Auto Allocate</strong> - Let us choose the best available seat for you
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Journey Summary -->
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Journey Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Transport</p>
+                        <p class="fw-bold">{{ schedule.transport.name }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Route</p>
+                        <p class="fw-bold">{{ schedule.route.source_city }} &rarr; {{ schedule.route.destination_city }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Date</p>
+                        <p class="fw-bold">{{ schedule.departure_time|date:"d M Y" }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Departure</p>
+                        <p class="fw-bold">{{ schedule.departure_time|date:"H:i" }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Arrival</p>
+                        <p class="fw-bold">{{ schedule.arrival_time|date:"H:i" }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Selected Seat</p>
+                        <p class="fw-bold" id="selectedSeat">Not selected</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">Price per Ticket</p>
+                        <h3 style="color: #B89FD9;">₹{{ base_price }}</h3>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted">
+                            <i class="fas fa-bus"></i> {{ available_count }} / {{ total_seats }} seats available
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100 py-2" id="proceedBtn" disabled>
+                        <i class="fas fa-arrow-right"></i> Proceed to Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedSeatId = null;
+    let selectedSeatNumber = null;
+
+    // Handle seat selection
+    document.querySelectorAll('.seat-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove previous selection
+            document.querySelectorAll('.seat-btn').forEach(btn => {
+                btn.style.borderWidth = '2px';
+                btn.style.opacity = '1';
+            });
+
+            // Select current seat
+            this.style.borderWidth = '3px';
+            this.style.opacity = '1';
+            selectedSeatId = this.getAttribute('data-seat-id');
+            selectedSeatNumber = this.getAttribute('data-seat-number');
+            
+            // Update display
+            document.getElementById('selectedSeat').textContent = selectedSeatNumber;
+            document.getElementById('proceedBtn').disabled = false;
+
+            // Uncheck auto-allocate
+            document.getElementById('autoAllocate').checked = false;
+        });
+    });
+
+    // Handle proceed button
+    document.getElementById('proceedBtn').addEventListener('click', function() {
+        let idToSend = selectedSeatId;
+        if (document.getElementById('autoAllocate').checked) {
+            idToSend = ''; // tell server to auto-allocate
+        }
+        bookSeat(idToSend);
+    });
+
+    function getCsrfToken() {
+        // read csrf cookie (Django default name is 'csrftoken')
+        const name = 'csrftoken';
+        const cookies = document.cookie.split(';').map(c => c.trim());
+        for (let cookie of cookies) {
+            if (cookie.startsWith(name + '=')) {
+                return decodeURIComponent(cookie.split('=')[1]);
+            }
+        }
+        return '';
+    }
+
+    function bookSeat(seatId) {
+        const formData = new FormData();
+        if (seatId !== '') {
+            formData.append('seat_id', seatId);
+        }
+
+        fetch('{% url "booking:book_seat_ajax" schedule.id %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCsrfToken(),
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '{% url "booking:booking_details" schedule.id %}';
+            } else {
+                // display message in a nicer alert area instead of browser alert
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+</script>
+{% endblock %}

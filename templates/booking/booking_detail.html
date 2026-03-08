@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-ticket-alt"></i> Booking Details</h1>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Booking Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="mb-0">Booking Information</h5>
+                        <span class="badge 
+                            {% if booking.status == 'BOOKED' %}badge-success
+                            {% elif booking.status == 'COMPLETED' %}badge-success
+                            {% elif booking.status == 'CANCELLED' %}badge-danger
+                            {% else %}badge-warning{% endif %}">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Ticket ID</p>
+                            <p class="fw-bold" style="color: #B89FD9; font-size: 1.1rem;">{{ booking.ticket_id }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Booking Date</p>
+                            <p class="fw-bold">{{ booking.booking_date|date:"d M Y, H:i" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Payment Status</p>
+                            <p class="fw-bold">
+                                {% if booking.paid %}
+                                    <span class="badge badge-success"><i class="fas fa-check-circle"></i> Paid</span>
+                                {% else %}
+                                    <span class="badge badge-warning"><i class="fas fa-clock"></i> Pending</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        {% if booking.cancelled_at %}
+                            <div class="col-md-6">
+                                <p class="text-muted mb-1">Cancelled On</p>
+                                <p class="fw-bold">{{ booking.cancelled_at|date:"d M Y, H:i" }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passenger Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Passenger Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Full Name</p>
+                            <p class="fw-bold">{{ booking.passenger_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Age</p>
+                            <p class="fw-bold">{{ booking.passenger_age }} years</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Email</p>
+                            <p class="fw-bold">{{ booking.passenger_email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Phone</p>
+                            <p class="fw-bold">{{ booking.passenger_phone }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Journey Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Journey Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Transport</p>
+                            <p class="fw-bold">{{ booking.route_schedule.transport.name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Transport Type</p>
+                            <p class="fw-bold">
+                                <i class="fas fa-{% if booking.route_schedule.transport.transport_type.name == 'BUS' %}bus{% elif booking.route_schedule.transport.transport_type.name == 'TRAIN' %}train{% else %}plane{% endif %}"></i>
+                                {{ booking.route_schedule.transport.transport_type.get_name_display }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">From</p>
+                            <p class="fw-bold">{{ booking.route_schedule.route.source_city }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">To</p>
+                            <p class="fw-bold">{{ booking.route_schedule.route.destination_city }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Departure</p>
+                            <p class="fw-bold">{{ booking.route_schedule.departure_time|date:"d M Y, H:i" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Arrival</p>
+                            <p class="fw-bold">{{ booking.route_schedule.arrival_time|date:"d M Y, H:i" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Seat Number</p>
+                            <p class="fw-bold" style="color: #B89FD9; font-size: 1.2rem;">{{ booking.seat.seat_number }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Distance</p>
+                            <p class="fw-bold">{{ booking.route_schedule.route.distance }} km</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing Details -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-money-bill-wave"></i> Pricing Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Base Price</p>
+                            <p class="fw-bold">₹{{ booking.price }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Total Amount</p>
+                            <p class="fw-bold" style="color: #B89FD9; font-size: 1.3rem;">₹{{ booking.price }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions -->
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if booking.status == 'BOOKED' and booking.route_schedule.departure_time > now %}
+                        <form method="POST" action="{% url 'booking:cancel_booking' booking.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger w-100 mb-2" onclick="return confirm('Are you sure you want to cancel this booking?');">
+                                <i class="fas fa-trash"></i> Cancel Booking
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <a href="{% url 'booking:booking_history' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-arrow-left"></i> Back to Bookings
+                    </a>
+                </div>
+            </div>
+
+            <!-- Important Notes -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bell"></i> Important Notes</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <i class="fas fa-chevron-right" style="color: #B89FD9;"></i>
+                            Reach 30 minutes before departure
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-chevron-right" style="color: #B89FD9;"></i>
+                            Carry a valid identification
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-chevron-right" style="color: #B89FD9;"></i>
+                            Check baggage policies
+                        </li>
+                        <li>
+                            <i class="fas fa-chevron-right" style="color: #B89FD9;"></i>
+                            Cancellation must be done 24 hrs before departure
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% load tz %}
+{% endblock %}
