@@ -192,15 +192,6 @@ The application will be available at: `http://127.0.0.1:8000/`
 4. **Manage schedules** at `/admin/schedules/`
 5. **Add/edit via Django Admin** at `/admin/`
 
-## Color Scheme
-
-The application uses a **Pastel Purple** theme:
-- Primary Purple: #B89FD9
-- Light Purple: #D5C6E0
-- Lavender: #C8B6DB
-- Blush Pink: #F5D5E3
-- Mint Green: #D4E8E1
-- Light Yellow: #F5F0D9
 
 ## API Endpoints
 
